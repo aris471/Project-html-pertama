@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#07090e">
+    <title>VIP VPN PREMIUM - Simulasi Koneksi Aman</title>
+    <!-- Tailwind CSS untuk utilitas tata letak dan responsivitas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#07090e',
+                        cardDark: '#0d121d',
+                        cardBorder: '#1a2438',
+                        neonBlue: '#00d2ff',
+                        neonBlueDeep: '#0072ff',
+                        vipGold: '#ffd700',
+                        vipGoldDark: '#d4af37',
+                        emeraldNeon: '#00ff9d',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pengaturan Dasar & Scrollbar Kustom */
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #030408;
+            color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Latar Belakang Mesh Grid Halus */
+        .bg-cyber-grid {
+            background-color: #07090e;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 210, 255, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 85% 90%, rgba(255, 215, 0, 0.09) 0%, transparent 45%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+        }
+
+        /* Teks Gradien Emas VIP */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #fff3b0 0%, #ffd700 45%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Latar Badge Emas */
+        .bg-gold-gradient {
+            background: linear-gradient(135deg, #ffe57f 0%, #ffd700 50%, #d4af37 100%);
+        }
+
+        /* Animasi Tombol Daya Utama */
+        .power-btn-wrapper {
+            position: relative;
+            width: 172px;
+            height: 172px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Cincin Luar Berputar */
+        .power-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            border: 2px dashed rgba(0, 210, 255, 0.35);
+            transition: all 0.5s ease;
+        }
+
+        .state-connecting .power-ring-outer {
+            border-color: #00d2ff;
+            border-style: dashed;
+            animation: spinSlow 2s linear infinite;
+        }
+
+        .state-connected .power-ring-outer {
+            border: 2px solid rgba(255, 215, 0, 0.75);
+            box-shadow: 0 0 38px rgba(255, 215, 0, 0.28), inset 0 0 22px rgba(0, 255, 157, 0.18);
+            animation: pulseRing 3s ease-in-out infinite;
+        }
+
+        /* Gelombang Radar saat Connecting */
+        .radar-wave {
+            position: absolute;
+            inset: 12px;
+            border-radius: 9999px;
+            border: 2px solid #00d2ff;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .state-connecting .radar-wave {
+            animation: radarExpand 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+
+        .state-connecting .radar-wave:nth-child(2) {
+            animation-delay: 0.55s;
+        }
+
+        /* Tombol Tengah */
+        .power-btn-core {
+            width: 132px;
+            height: 132px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 30% 30%, #162238, #090d16);
+            border: 2px solid rgba(0, 210, 255, 0.48);
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.85),
+                0 0 25px rgba(0, 210, 255, 0.28),
+                inset 0 2px 6px rgba(255, 255, 255, 0.12);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        .power-btn-core:active {
+            transform: scale(0.92);
+        }
+
+        .state-connecting .power-btn-core {
+            border-color: #00d2ff;
+            box-shadow: 0 0 35px rgba(0, 210, 255, 0.58), inset 0 0 18px rgba(0, 210, 255, 0.32);
+        }
+
+        .state-connected .power-btn-core {
+            background: radial-gradient(circle at 30% 30%, #1e1b0f, #0a0d14);
+            border-color: #ffd700;
+            box-shadow: 
+                0 10px 35px rgba(0, 0, 0, 0.9),
+                0 0 38px rgba(255, 215, 0, 0.48),
+                inset 0 0 22px rgba(255, 215, 0, 0.22);
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes radarExpand {
+            0% { transform: scale(0.85); opacity: 0.85; }
+            100% { transform: scale(1.48); opacity: 0; }
+        }
+
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); opacity: 0.82; }
+            50% { transform: scale(1.04); opacity: 1; }
+        }
+
+        /* Animasi Drawer & Modal */
+        .modal-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .modal-panel {
+            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-hidden {
+            pointer-events: none;
+            opacity: 0;
+        }
+        .modal-hidden .modal-panel {
+            transform: translateY(100%);
+        }
+
+        /* Custom Scrollbar untuk daftar */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center sm:py-5">
+
+    <!-- Kontainer Utama Mobile-First (Fullscreen di HP Android & Bingkai Smartphone Elegan di Desktop) -->
+    <div id="appContainer" class="relative w-full max-w-[430px] min-h-screen sm:min-h-[840px] sm:h-[860px] bg-obsidian bg-cyber-grid sm:rounded-[40px] sm:border-[3px] sm:border-slate-800 sm:shadow-[0_0_70px_rgba(0,210,255,0.16)] flex flex-col justify-between overflow-hidden">
+
+        <!-- Toast Notification Floating -->
+        <div id="toastNotification" class="fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[380px] pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+            <div class="bg-[#0d1424]/95 backdrop-blur-md border border-vipGold/50 rounded-2xl px-4 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.85)] flex items-center gap-3">
+                <div id="toastIcon" class="w-8 h-8 rounded-full bg-vipGold/20 text-vipGold flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p id="toastTitle" class="text-xs font-bold text-vipGold tracking-wide uppercase">Notifikasi</p>
+                    <p id="toastMessage" class="text-xs text-slate-200 truncate">Server berhasil dipilih</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HEADER & BRANDING -->
+        <header class="px-5 pt-4 pb-2 flex items-center justify-between z-10">
+            <!-- Logo Perisai/Mahkota VIP VPN -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonBlue/20 via-neonBlueDeep/10 to-vipGold/20 border border-vipGold/50 flex items-center justify-center shadow-[0_0_18px_rgba(255,215,0,0.18)]">
+                    <svg class="w-6 h-6 text-vipGold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 11l2 2 2-3 2 3 2-2v4H8v-4z" fill="currentColor" fill-opacity="0.3"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-extrabold text-base tracking-tight text-white">VIP <span class="text-neonBlue">VPN</span></span>
+                        <span class="px-1.5 py-0.5 text-[9px] font-extrabold tracking-widest uppercase rounded bg-gold-gradient text-black shadow-sm">
+                            PREMIUM
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1 mt-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emeraldNeon"></span>
+                        <span class="text-[10px] font-semibold text-amber-200/80">Status VIP Aktif</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Pintasan Header (VIP, Riwayat, Pengaturan) -->
+            <div class="flex items-center gap-1.5">
+                <!-- Tombol Info Paket VIP -->
+                <button onclick="openModal('vipModal')" title="Info Paket VIP" aria-label="Info Paket VIP" class="p-2.5 rounded-xl bg-cardDark/90 border border-vipGold/35 text-vipGold hover:bg-vipGold/15 active:scale-95 transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                    </svg>
+                </button>
+                <!-- Tombol Riwayat Koneksi -->
+                <button onclick="openModal('historyModal')" title="Riwayat Koneksi" aria-label="Riwayat Koneksi" class="p-2.5 rounded-xl bg-cardDark/90 border border-cardBorder text-slate-300 hover:text-neonBlue hover:border-neonBlue/40 active:scale-95 transition relative">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span id="historyBadge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-neonBlue"></span>
+                </button>
+                <!-- Tombol Pengaturan VPN -->
+                <button onclick="openModal('settingsModal')" title="Pengaturan VPN" aria-label="Pengaturan VPN" class="p-2.5 rounded-xl bg-cardDark/90 border border-cardBorder text-slate-300 hover:text-neonBlue hover:border-neonBlue/40 active:scale-95 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- BANNER DISCLAIMER SIMULASI JELAS -->
+        <div class="mx-5 mt-1 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/25 flex items-center gap-2">
+            <svg class="w-4 h-4 text-vipGold shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <p class="text-[10px] leading-tight text-amber-200/90">
+                <strong class="text-vipGold">Simulasi UI VPN:</strong> Aplikasi ini adalah antarmuka simulasi dan tidak membuat tunnel VPN asli tingkat sistem.
+            </p>
+        </div>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 px-5 flex flex-col justify-between py-2 overflow-y-auto">
+            
+            <!-- 1. Indikator Status & Timer -->
+            <div class="text-center mt-1">
+                <div id="statusPill" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 transition-all duration-300">
+                    <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_#f43f5e]"></span>
+                    <span id="statusText" class="text-[11px] font-bold tracking-widest uppercase text-slate-300">DISCONNECTED</span>
+                </div>
+
+                <!-- Timer Durasi Koneksi -->
+                <div class="mt-1.5">
+                    <p id="connectionTimer" class="font-mono text-3xl sm:text-[34px] font-bold tracking-wider text-white transition-colors">
+                        00:00:00
+                    </p>
+                    <p id="statusSubtext" class="text-[11px] text-slate-400 mt-0.5">Koneksi belum terenkripsi • Siap terhubung</p>
+                </div>
+            </div>
+
+            <!-- 2. Tombol Daya Besar (Connect / Disconnect) + Tombol Reconnect -->
+            <div class="my-2 flex flex-col items-center justify-center">
+                <div id="powerWrapper" class="power-btn-wrapper state-disconnected">
+                    <div class="radar-wave"></div>
+                    <div class="radar-wave"></div>
+                    <div class="power-ring-outer"></div>
+
+                    <button id="powerButton" onclick="toggleConnection()" aria-label="Connect atau Disconnect VPN" class="power-btn-core group">
+                        <svg id="powerIcon" class="w-11 h-11 text-neonBlue transition-all duration-300 group-hover:scale-105" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v9m6.364-5.364a9 9 0 11-12.728 0"/>
+                        </svg>
+                        <span id="powerBtnLabel" class="mt-2 text-[11px] font-extrabold tracking-widest uppercase text-neonBlue">
+                            CONNECT
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Tombol Reconnect Cepat -->
+                <div class="mt-2.5 flex items-center justify-center">
+                    <button id="reconnectBtn" onclick="reconnectVPN()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cardDark hover:bg-slate-800 border border-cardBorder hover:border-neonBlue/50 text-xs font-semibold text-slate-300 hover:text-neonBlue active:scale-95 transition">
+                        <svg id="reconnectIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Reconnect</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Kartu Informasi IP Address & Statistik Kecepatan Simulasi -->
+            <div class="bg-cardDark/90 backdrop-blur-md border border-cardBorder rounded-2xl p-3 shadow-lg space-y-2.5">
+                <!-- Baris IP & Protokol -->
+                <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-neonBlue/10 border border-neonBlue/30 flex items-center justify-center text-neonBlue">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Virtual IP Address</p>
+                            <div class="flex items-center gap-1.5">
+                                <p id="ipAddressDisplay" class="font-mono text-xs sm:text-sm font-bold text-slate-100">114.124.210.88</p>
+                                <span id="ipBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 font-bold">LOKAL</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Protokol</p>
+                        <p id="activeProtocolDisplay" class="text-xs font-bold text-vipGold">WireGuard VIP</p>
+                    </div>
+                </div>
+
+                <!-- Baris Kecepatan Download & Upload -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Download -->
+                    <div class="bg-obsidian/80 rounded-xl p-2 border border-slate-800/70 flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emeraldNeon flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 font-medium">Download</p>
+                            <p id="downloadSpeed" class="font-mono text-xs font-bold text-white truncate">0.00 Mbps</p>
+                        </div>
+                    </div>
+
+                    <!-- Upload -->
+                    <div class="bg-obsidian/80 rounded-xl p-2 border border-slate-800/70 flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-lg bg-neonBlue/15 text-neonBlue flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[10px] text-slate-400 font-medium">Upload</p>
+                            <p id="uploadSpeed" class="font-mono text-xs font-bold text-white truncate">0.00 Mbps</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. Pemilih Server Negara (Active Server Card) -->
+            <div class="mt-2.5">
+                <div class="flex items-center justify-between mb-1 px-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Lokasi Server VIP (8 Negara)</span>
+                    <span class="text-[11px] font-semibold text-vipGold">Tap untuk ganti</span>
+                </div>
+
+                <button onclick="openModal('serverModal')" class="w-full bg-gradient-to-r from-cardDark via-[#11192b] to-cardDark hover:border-vipGold/60 border border-cardBorder rounded-2xl p-3 flex items-center justify-between transition-all active:scale-[0.99] shadow-md group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <!-- Bendera Negara -->
+                        <div id="selectedFlag" class="w-11 h-11 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                            🇸🇬
+                        </div>
+                        <div class="text-left min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h3 id="selectedCountry" class="font-bold text-sm text-white truncate">Singapore</h3>
+                                <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-vipGold/20 text-vipGold border border-vipGold/30">VIP</span>
+                            </div>
+                            <p id="selectedServerName" class="text-xs text-slate-400 truncate">Marina Bay Gaming #1</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <!-- Indikator Ping -->
+                        <div class="text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <span id="selectedPingDot" class="w-2 h-2 rounded-full bg-emeraldNeon"></span>
+                                <span id="selectedPingText" class="font-mono text-xs font-bold text-emeraldNeon">18 ms</span>
+                            </div>
+                            <span id="selectedLoadText" class="text-[10px] text-slate-400">Load 24%</span>
+                        </div>
+                        <!-- Panah -->
+                        <div class="w-8 h-8 rounded-lg bg-slate-800/80 group-hover:bg-vipGold group-hover:text-black flex items-center justify-center text-slate-300 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </div>
+                    </div>
+                </button>
+            </div>
+        </main>
+
+        <!-- FOOTER / EKSPOR KODE APK -->
+        <footer class="px-5 py-2.5 border-t border-slate-800/80 bg-obsidian/95 flex items-center justify-between text-[10px] text-slate-400">
+            <span class="font-semibold text-slate-300">VIP VPN v2.6 • Build Ready</span>
+            <div class="flex items-center gap-2">
+                <button onclick="copySourceCode()" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-neonBlue/20 text-neonBlue border border-neonBlue/30 font-bold transition active:scale-95">
+                    Salin HTML
+                </button>
+                <button onclick="downloadHTMLFile()" class="px-2.5 py-1 rounded-lg bg-vipGold/15 hover:bg-vipGold/25 text-vipGold border border-vipGold/35 font-bold transition active:scale-95">
+                    Unduh APK Web
+                </button>
+            </div>
+        </footer>
+
+        <!-- ===================================================================== -->
+        <!-- MODAL 1: PILIHAN SERVER NEGARA (8 NEGARA + SEARCH + REFRESH PING)     -->
+        <!-- ===================================================================== -->
+        <div id="serverModal" class="modal-backdrop modal-hidden fixed sm:absolute inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-end justify-center">
+            <div class="modal-panel w-full bg-cardDark border-t border-vipGold/45 rounded-t-3xl p-5 pb-6 shadow-[0_-15px_40px_rgba(0,0,0,0.92)] flex flex-col max-h-[85%]">
+                <!-- Handle Bar -->
+                <div class="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mb-3 shrink-0"></div>
+
+                <div class="flex items-center justify-between mb-3 shrink-0">
+                    <div>
+                        <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <span>Pilih Server Negara</span>
+                            <span class="px-2 py-0.5 text-[10px] rounded bg-gold-gradient text-black font-extrabold">8 VIP</span>
+                        </h2>
+                        <p class="text-xs text-slate-400">Pilih lokasi server dengan latensi terendah</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <!-- Tombol Refresh Ping -->
+                        <button onclick="refreshAllPings()" title="Refresh Ping" class="px-2.5 py-2 rounded-xl bg-neonBlue/15 border border-neonBlue/30 text-neonBlue hover:bg-neonBlue/25 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+                            <svg id="refreshPingIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-
